@@ -6,6 +6,11 @@ node_modules/
 .env.production
 .env.*.local
 
+# AI / IDE local configuration
+.agent/
+.claude/
+.windsurf/
+
 dist/
 build/
 coverage/

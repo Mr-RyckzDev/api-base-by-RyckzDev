@@ -1,0 +1,22 @@
+{
+  "plugin": "org.smartide.plugin.javascript",
+  "run": "node main.js",
+  "intelligence": {
+    ".json": {
+      "enabled": true,
+      "run": "vscode-json-language-server --stdio"
+    },
+    ".js": {
+      "enabled": false,
+      "run": "typescript-language-server --stdio"
+    },
+    ".ts": {
+      "enabled": true,
+      "run": "typescript-language-server --stdio"
+    },
+    ".py": {
+      "enabled": true,
+      "run": "pylsp"
+    }
+  }
+}

@@ -1,26 +1,34 @@
-import app from './src/api.js';
-import prisma from './src/config/database.client.js';
+import app from './src/app.js';
 import { config } from './src/config/index.js';
-import { displayBanner } from './src/utils/logger/banner.js';
-import { logger } from './src/utils/logger/logger.js';
+import prisma from './src/config/database.client.js';
+import initDatabase from "./src/database/init.js"
+import { logger } from './src/utils/logger.utils.js';
 
 const startServer = async () => {
   try {
-    if (!config.DATABASE_URL) {
-      throw new Error('DATABASE_URL is not defined in environment variables.');
-    }
-
     await prisma.$connect();
+    logger.info('Database connected successfully');
     
-    displayBanner();
-    logger.success('Database connected successfully');
-
-    app.listen(config.PORT, () => {
-      logger.success(`API running on port ${config.PORT}`);
+    await initDatabase()
+    logger.info('[✓]tabelas carregadas')
+    
+    const server = app.listen(config.PORT, () => {
+      logger.info(`Asta Bot API running on port ${config.PORT} in ${config.NODE_ENV} mode`);
     });
+
+    const gracefulShutdown = async () => {
+      logger.info('Shutting down server...');
+      server.close(async () => {
+        await prisma.$disconnect();
+        logger.info('Database disconnected');
+        process.exit(0);
+      });
+    };
+
+    process.on('SIGTERM', gracefulShutdown);
+    process.on('SIGINT', gracefulShutdown);
   } catch (error) {
-    logger.error('Fatal startup error', error.message);
-    await prisma.$disconnect();
+    logger.error('Failed to start server:', error);
     process.exit(1);
   }
 };

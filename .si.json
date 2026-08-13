@@ -17,6 +17,14 @@
     ".py": {
       "enabled": true,
       "run": "pylsp"
+    },
+    ".sh": {
+      "enabled": true,
+      "run": "bash-language-server start"
+    },
+    ".md": {
+      "enabled": true,
+      "run": "marksman server"
     }
   }
 }

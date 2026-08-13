@@ -1,18 +1,16 @@
 import { Router } from 'express';
-import { create, me, list, getById, update, changePassword, remove } from '../controllers/users.controllers.js';
-import apiKeysRoutes from './api.keys.routes.js';
-import { apiKeyMiddleware } from '../middlewares/api.key.middleware.js';
+import { create, getMe, updateMe, getAll, deleteUser } from '../controllers/users.controllers.js';
+import { jwtMiddleware } from '../middlewares/auth.middleware.js';
+import { requireRole } from '../middlewares/role.middleware.js';
 
 const router = Router();
 
 router.post('/', create);
-router.get('/', apiKeyMiddleware, list);
-router.get('/me', apiKeyMiddleware, me);
-router.get('/:id', apiKeyMiddleware, getById);
-router.put('/:id', apiKeyMiddleware, update);
-router.patch('/:id/password', apiKeyMiddleware, changePassword);
-router.delete('/:id', apiKeyMiddleware, remove);
 
-router.use('/:userId/keys', apiKeysRoutes);
+router.get('/me', jwtMiddleware, getMe);
+router.put('/me', jwtMiddleware, updateMe);
+
+router.get('/', jwtMiddleware, requireRole(['ADMIN']), getAll);
+router.delete('/:id', jwtMiddleware, requireRole(['ADMIN']), deleteUser);
 
 export default router;
